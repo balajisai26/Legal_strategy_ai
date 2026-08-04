@@ -1,0 +1,14 @@
+#to get into project folder 
+cd /Users/saibalaji/Downloads/legal_strategy_ai
+
+# Navigate to project and start backend
+cd /Users/saibalaji/Downloads/legal_strategy_ai
+venv/bin/python -m uvicorn backend.api.main:app --host 127.0.0.1 --port 8000
+
+# Navigate to project and start web app
+cd /Users/saibalaji/Downloads/legal_strategy_ai
+venv/bin/streamlit run frontend/streamlit_app.py --server.port 8501
+
+
+
+kill -9 $(lsof -t -i:8501)
