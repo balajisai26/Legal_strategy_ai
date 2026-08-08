@@ -70,4 +70,3 @@ orjson==3.10.3
 # --- spaCy Model (run after pip install) ---
 # python -m spacy download en_core_web_sm
 nltk==3.9.1
-nltk==3.9.1
