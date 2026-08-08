@@ -32,7 +32,48 @@ from pathlib import Path
 from contextlib import asynccontextmanager
 from typing import List, Optional
 
+import os
 import nltk
+
+# ---------------------------------------------------------------------------
+# NLTK data setup
+# Cloud deployments may not have NLTK corpora installed globally.
+# Keep the required resources in the application environment and download
+# them automatically if they are missing.
+# ---------------------------------------------------------------------------
+NLTK_DATA_DIR = Path(
+    os.getenv(
+        "NLTK_DATA_DIR",
+        str(Path(__file__).resolve().parents[2] / "nltk_data"),
+    )
+)
+NLTK_DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+if str(NLTK_DATA_DIR) not in nltk.data.path:
+    nltk.data.path.insert(0, str(NLTK_DATA_DIR))
+
+
+def _ensure_nltk_resource(resource_path: str, package: str) -> None:
+    try:
+        nltk.data.find(resource_path)
+    except LookupError:
+        print(f"NLTK resource missing; downloading: {package}")
+        success = nltk.download(
+            package,
+            download_dir=str(NLTK_DATA_DIR),
+            quiet=True,
+        )
+        if not success:
+            raise RuntimeError(
+                f"Unable to download required NLTK resource: {package}"
+            )
+
+
+# The verdict predictor uses stopwords and WordNet lemmatization.
+_ensure_nltk_resource("corpora/stopwords", "stopwords")
+_ensure_nltk_resource("corpora/wordnet", "wordnet")
+_ensure_nltk_resource("corpora/omw-1.4", "omw-1.4")
+
 from fastapi import FastAPI, HTTPException, Query, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
